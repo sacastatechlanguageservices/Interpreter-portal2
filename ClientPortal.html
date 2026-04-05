@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="logo.png" type="image/x-icon">
+    <meta name="api-base-url" content="https://mainterpreter.com">
+    <title>Client Portal - Mid-American Language Services</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="languages.js"></script>
+
+    <style>
+/* =========================
+  
+/* =========================
+   CLIENT APPOINTMENTS TABLE
+   ========================= */
+
+.appointments-shell,
+.appointments-card {
+    all: unset;
+}
+
+.appointments-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+}
+
+.appointments-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    letter-spacing: 0.01em;
+}
+
+.appointments-title i {
+    color: var(--accent-color);
+    width: 22px;
+    text-align: center;
+}
+
+.appointments-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.appointments-actions input {
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 0.84rem;
+    min-width: 250px;
+    outline: none;
+    background: #fff;
+    color: var(--text-main);
+}
+
+.appointments-actions input::placeholder {
+    color: var(--text-muted);
+}
+
+.appointments-actions input:focus {
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.10);
+}
+
+.appointments-table-wrap {
+    overflow-x: visible;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--card-bg);
+    box-shadow: none;
+}
+
+.appointments-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+    min-width: 0;
+    font-size: 0.84rem;
+    background: var(--card-bg);
+}
+
+.appointments-table thead th {
+    background-color: var(--th-bg);
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 10px 12px;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.appointments-table tbody td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-main);
+    vertical-align: middle;
+    line-height: 1.3;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    background: var(--card-bg);
+    white-space: normal;
+}
+
+.appointments-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.appointments-table tbody tr:hover td {
+    background: rgba(232, 226, 251, 0.55);
+}
+
+.appointments-pagination {
+    margin-top: 14px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+}
+
+.appt-action-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.appt-btn {
+    border: none;
+    border-radius: 7px;
+    padding: 7px 10px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    line-height: 1.2;
+    white-space: nowrap;
+    box-shadow: none;
+}
+
+.appt-btn-confirm { background: var(--accent-color); }
+.appt-btn-reschedule { background: var(--warning-color); color: #3b2a00; }
+.appt-btn-cancel { background: var(--danger-color); }
+
+.appt-meta-main,
+.appt-interpreter-name {
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.appt-meta-sub,
+.appt-interpreter-id {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    line-height: 1.3;
+}
+
+.appt-notes {
+    display: block;
+    overflow: visible;
+}
+
+@media (max-width: 900px) {
+    .appointments-toolbar,
+    .calllogs-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .appointments-actions {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .appointments-actions input,
+    .export-btn {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .appointments-pagination {
+        justify-content: center;
+    }
+
+    .appointments-table-wrap {
+        overflow-x: auto;
+    }
+
+    .appointments-table {
+        min-width: 980px;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+/* --- Client Call Logs: match interpreter log styling --- */
+
+#history table {
+    font-size: 0.84rem;
+}
+
+#history th,
+#history td {
+    padding: 10px 12px;
+    vertical-align: middle;
+}
+
+#history th {
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+}
+
+#history .status-badge {
+    font-size: 0.72rem;
+    padding: 4px 8px;
+}
+
+
+
+.calllogs-card {
+    padding: 18px 18px 14px;
+    border-radius: 10px;
+}
+
+.calllogs-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+}
+
+.calllogs-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.calllogs-export-btn {
+    font-size: 0.8rem;
+    padding: 8px 12px;
+    border-radius: 7px;
+}
+
+.calllogs-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    box-shadow: none;
+}
+
+.calllogs-table {
+    width: 100%;
+    min-width: 980px;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 0.84rem;
+    background: var(--card-bg);
+}
+
+.calllogs-table th,
+.calllogs-table td {
+    padding: 10px 12px;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border-color);
+    line-height: 1.3;
+    word-break: break-word;
+}
+
+.calllogs-table th {
+    background-color: var(--th-bg);
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+}
+
+.calllogs-table td {
+    font-size: 0.83rem;
+    color: var(--text-main);
+}
+
+.calllogs-table tbody tr:hover {
+    background: rgba(232, 226, 251, 0.55);
+}
+
+.calllogs-table .status-badge {
+    font-size: 0.72rem;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+}
+
+.calllogs-table th:nth-child(1),
+.calllogs-table td:nth-child(1) { width: 120px; }
+
+.calllogs-table th:nth-child(2),
+.calllogs-table td:nth-child(2) { width: 170px; }
+
+.calllogs-table th:nth-child(3),
+.calllogs-table td:nth-child(3) { width: 95px; }
+
+.calllogs-table th:nth-child(4),
+.calllogs-table td:nth-child(4) { width: 110px; }
+
+.calllogs-table th:nth-child(5),
+.calllogs-table td:nth-child(5) { width: 85px; }
+
+.calllogs-table th:nth-child(6),
+.calllogs-table td:nth-child(6) { width: 100px; }
+
+.calllogs-table th:nth-child(7),
+.calllogs-table td:nth-child(7) { width: 85px; }
+
+.calllogs-table th:nth-child(8),
+.calllogs-table td:nth-child(8) { width: 110px; }
+
+.calllogs-table th:nth-child(9),
+.calllogs-table td:nth-child(9) { width: 110px; }
+
+
+.client-logout-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    min-height: 42px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--primary-color), var(--purple-600));
+    color: #ffffff;
+    font-size: 0.92rem;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(51, 28, 88, 0.18);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, opacity 0.18s ease;
+}
+
+.client-logout-btn i {
+    font-size: 0.95rem;
+}
+
+.client-logout-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px rgba(51, 28, 88, 0.24);
+    background: linear-gradient(135deg, var(--purple-600), var(--primary-color));
+}
+
+.client-logout-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 4px 10px rgba(51, 28, 88, 0.16);
+}
+
+.client-logout-btn:focus {
+    outline: none;
+}
+
+.client-logout-btn:focus-visible {
+    outline: 3px solid rgba(51, 28, 88, 0.18);
+    outline-offset: 2px;
+}
+
+.client-logout-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.client-logout-btn i {
+    font-size: 0.95rem;
+}
+
+.client-logout-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(192, 57, 43, 0.28);
+    background: linear-gradient(135deg, #ec7063, #cb4335);
+}
+
+.client-logout-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 4px 10px rgba(192, 57, 43, 0.2);
+}
+
+.client-logout-btn:focus {
+    outline: none;
+}
+
+.client-logout-btn:focus-visible {
+    outline: 3px solid rgba(231, 76, 60, 0.22);
+    outline-offset: 2px;
+}
+
+.client-logout-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+
+
+.interpreter-option-card {
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+    background: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 6px 18px rgba(51, 28, 88, 0.05);
+}
+
+.interpreter-option-info p {
+    margin: 2px 0;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+}
+
+.interpreter-option-info p {
+    margin: 2px 0;
+    color: #6b7280;
+    font-size: 0.92rem;
+}
+
+.interpreter-confirm-btn {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    cursor: pointer;
+    background: var(--accent-color);
+    color: white;
+    font-weight: 600;
+}
+
+.client-call-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.client-circle-btn,
+.client-escalate-btn,
+.client-dial-btn {
+    width: 58px;
+    height: 58px;
+    min-width: 58px;
+    min-height: 58px;
+    border: none;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #ffffff;
+    font-size: 1.15rem;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+}
+
+.client-circle-btn i,
+.client-escalate-btn i,
+.client-dial-btn i {
+    color: #ffffff !important;
+    font-size: 1.2rem;
+    line-height: 1;
+}
+
+.client-circle-btn:hover,
+.client-escalate-btn:hover,
+.client-dial-btn:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28);
+}
+
+.client-circle-btn:active,
+.client-escalate-btn:active,
+.client-dial-btn:active {
+    transform: scale(0.97);
+}
+
+.client-dial-btn {
+    background: linear-gradient(135deg, var(--accent-color), var(--teal-600));
+}
+
+.client-dial-btn:hover {
+    opacity: 0.96;
+}
+
+.client-escalate-btn {
+    background: linear-gradient(135deg, var(--warning-color), #e0b800);
+    position: relative;
+}
+
+.client-escalate-btn::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 215, 0, 0.30);
+    pointer-events: none;
+}
+
+.client-end-btn {
+    background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+}
+
+@media (max-width: 640px) {
+    .client-circle-btn,
+    .client-escalate-btn,
+    .client-dial-btn {
+        width: 52px;
+        height: 52px;
+        min-width: 52px;
+        min-height: 52px;
+        font-size: 1.05rem;
+    }
+
+    .client-circle-btn i,
+    .client-escalate-btn i,
+    .client-dial-btn i {
+        font-size: 1.08rem;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.table-container {
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    overflow: auto;
+    background: var(--card-bg);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+}
+
+th {
+    background: linear-gradient(to bottom, #faf7ff, var(--th-bg));
+    color: var(--primary-color);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 11px 14px;
+}
+
+td {
+    padding: 10px 14px;
+    font-size: 0.8rem;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+
+tbody tr:nth-child(even) {
+    background-color: rgba(0, 0, 0, 0.015);
+}
+
+tbody tr:hover {
+    background-color: rgba(232, 226, 251, 0.55);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.language-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.language-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.1);
+}
+
+.lang-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 12px;
+}
+
+.lang-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.call-btn {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-width: 130px;
+    justify-content: center;
+}
+
+.call-btn i {
+    font-size: 14px;
+}
+
+.audio-btn {
+    background: #0ea5e9;
+    color: #fff;
+}
+
+.audio-btn:hover {
+    background: #0284c7;
+    transform: translateY(-1px);
+}
+
+.video-btn {
+    background: #10b981;
+    color: #fff;
+}
+
+.video-btn:hover {
+    background: #059669;
+    transform: translateY(-1px);
+}
+
+.call-btn:active {
+    transform: scale(0.98);
+}
+
+.call-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+
+
+    </style>
+
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+    <div class="brand">Mid-American <span style="color:var(--gold-500)">Language Services</span></div>
+        <div class="sidebar-profile">
+            <img id="sidebar-profile-img" src="" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; margin-bottom: 10px; border: 3px solid var(--accent-color);">
+            <h4 id="sidebar-client-name">Loading...</h4>
+            <p id="sidebar-client-id">Client ID: ...</p>
+        </div>
+        <a href="#" class="nav-item active" onclick="switchView('request-call', this); return false;">
+            <i class="fas fa-phone-volume"></i> Request Call
+        </a>
+        <a href="#" class="nav-item" onclick="switchView('schedule', this); return false;">
+            <i class="fas fa-calendar-plus"></i> Schedule Appt
+            <span id="schedule-badge" style="display: none; background: var(--danger-color); color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 0.75rem; align-items: center; justify-content: center; margin-left: auto;"></span>
+        </a>
+        <a href="#" class="nav-item" onclick="switchView('billing', this); return false;">
+            <i class="fas fa-file-invoice-dollar"></i> Billing
+        </a>
+        <a href="#" class="nav-item" onclick="switchView('history', this); return false;">
+            <i class="fas fa-history"></i> Call History
+        </a>
+        <a href="#" class="nav-item" onclick="switchView('profile', this); return false;">
+            <i class="fas fa-user"></i> Profile
+        </a>
+        <a href="#" class="nav-item" onclick="switchView('system-check', this); return false;">
+            <i class="fas fa-wifi"></i> System Check
+        </a>
+        <a href="#" class="nav-item" onclick="switchView('help', this); return false;">
+            <i class="fas fa-question-circle"></i> Help & Support
+        </a>
+        <a href="#" class="nav-item" onclick="switchView('settings', this); return false;">
+            <i class="fas fa-cog"></i> Settings
+        </a>
+        <div class="sidebar-footer">
+            <div class="system-status">
+                <span class="status-dot"></span>
+                <span>System Online</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <header>
+            <div style="display: flex; align-items: center;">
+                <img src="logo.png" alt="Sacasta Logo" style="height: 40px; margin-right: 15px;">
+                <div class="page-title" id="page-title">Mid-American <span style="color:var(--gold-500)">Language Services</span></div>
+            </div>
+            <div class="user-controls" style="display:flex; align-items:center; gap:12px;">
+    <div class="profile" style="display:flex; align-items:center;">
+        <span id="header-client-name" style="margin-right: 10px; font-weight: bold;">Loading...</span>
+        <i class="fas fa-hospital" style="font-size: 1.5rem; color: var(--primary-color);"></i>
+    </div>
+
+    <button class="client-logout-btn" onclick="logoutUser()">
+    <i class="fas fa-sign-out-alt"></i>
+    <span>Logout</span>
+</button>
+</div>
+        </header>
+
+        <!-- View: Request Call -->
+        <div id="request-call" class="view-container">
+            <div class="card" style="max-width: 1200px; margin: 0 auto; text-align: left;">
+                <h2 style="margin-bottom: 20px; color: var(--primary-color);">Select Language to Connect</h2>
+                
+                <div class="form-group" style="margin-bottom: 20px;">
+    <label for="request-service-category"><i class="fas fa-briefcase"></i> Service Category</label>
+    <select id="request-service-category" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-color);">
+        <option value="Medical" selected>Medical</option>
+        <option value="Legal">Legal</option>
+        <option value="Business">Business</option>
+        <option value="Education">Education</option>
+        <option value="Law">Law</option>
+        <option value="Social Services">Social Services</option>
+        <option value="Community">Community</option>
+    </select>
+</div>
+
+                <div class="form-group">
+                    <input type="text" id="language-search" placeholder="Search 300+ languages..." onkeyup="filterLanguages()" style="width: 100%; padding: 15px; font-size: 1.2rem; border-radius: 8px; border: 1px solid var(--border-color); box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                </div>
+
+                <div id="language-grid" class="language-grid">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+        </div>
+
+       <!-- View: Schedule Appointment -->
+<div id="schedule" class="view-container hidden">
+    <div class="card" style="max-width: 900px; margin: 0 auto; text-align: left; padding: 40px;">
+        <div style="border-bottom: 1px solid var(--border-color); margin-bottom: 30px; padding-bottom: 10px;">
+            <h2 style="color: var(--primary-color); margin-bottom: 5px;">
+                <i class="fas fa-calendar-plus" style="color: var(--accent-color);"></i> Schedule an Appointment
+            </h2>
+            <p style="color: var(--text-muted);">Book a certified interpreter for a future consultation.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px;">
+            <!-- Left Column: Form -->
+            <div>
+                <h4 style="margin-bottom: 15px; color: var(--accent-color);">Appointment Details</h4>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                    <div class="form-group">
+                        <label><i class="far fa-calendar-alt"></i> Date</label>
+                        <input type="date" id="sched-date" style="background: var(--bg-color);">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="far fa-clock"></i> Start Time</label>
+                        <input type="time" id="sched-time" style="background: var(--bg-color);" onchange="calculateEndTime()">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="far fa-clock"></i> End Time</label>
+                        <input type="time" id="sched-end-time" style="background: var(--bg-color);" onchange="calculateDuration()">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-globe"></i> Timezone</label>
+                    <select id="sched-timezone" style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-color);">
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                    <div class="form-group">
+                        <label><i class="fas fa-briefcase"></i> Service Category</label>
+                        <select id="sched-category" style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-color);" onchange="updateScheduleSummary()">
+                            <option value="Medical" selected>Medical</option>
+                            <option value="Legal">Legal</option>
+                            <option value="Business">Business</option>
+                            <option value="Court">Court</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-headset"></i> Service Type</label>
+                        <select id="sched-type" style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-color);" onchange="updateScheduleSummary()">
+                            <option value="Video Remote">Video Remote</option>
+                            <option value="Audio Remote">Audio Remote</option>
+                            <option value="Onsite">Onsite</option>
+                            <option value="Onsite Consecutive">Onsite Consecutive</option>
+                            <option value="Onsite Simultaneous">Onsite Simultaneous</option>
+                            <option value="Onsite Whisper">Onsite Whisper</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-hourglass-half"></i> Duration</label>
+                        <select id="sched-duration" style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-color);" onchange="calculateEndTime()">
+                            <option value="15">15 Minutes</option>
+                            <option value="30" selected>30 Minutes</option>
+                            <option value="45">45 Minutes</option>
+                            <option value="60">1 Hour</option>
+                            <option value="90">1.5 Hours</option>
+                            <option value="120">2 Hours</option>
+                            <option value="180">3 Hours</option>
+                            <option value="240">4 Hours</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                        <input type="checkbox" id="sched-recurring" onchange="document.getElementById('recurring-options').style.display = this.checked ? 'block' : 'none'">
+                        <span>Recurring Appointment</span>
+                    </label>
+                    <div id="recurring-options" style="display: none; margin-top: 10px; padding-left: 25px;">
+                        <select id="sched-frequency" style="padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-color);">
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="monthly">Monthly</option>
+                        </select>
+                        <input type="number" id="sched-occurrences" placeholder="Times (e.g. 4)" style="width: 120px; padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-color); margin-left: 10px;">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-language"></i> Target Language</label>
+                    <div style="display: flex; gap: 5px; margin-bottom: 5px;">
+                        <input type="text" id="sched-lang-search" placeholder="Type to search..." onkeyup="filterScheduleLanguages()" style="flex: 1; padding: 8px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-color); font-size: 0.9rem;">
+                        <button class="action-btn" onclick="filterScheduleLanguages()" style="padding: 8px 12px;">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    <select id="sched-lang" required style="width: 100%; padding: 12px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-color);">
+                        <option value="" disabled selected>Select a language...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+    <label>Interpreter Assignment</label>
+    <div class="readonly-field">Any Available</div>
+    <small>Your appointment will be sent to all matching interpreters.</small>
+
+                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 5px;">Leave blank to assign to the general pool.</p>
+                </div>
+
+                <h4 style="margin-bottom: 15px; margin-top: 30px; color: var(--accent-color);">Patient & Context</h4>
+                <div class="form-group">
+                    <label><i class="fas fa-notes-medical"></i> Notes / Patient ID</label>
+                    <textarea id="sched-notes" class="note-pad" style="height: 100px;" placeholder="e.g. Patient #12345 - Cardiology follow-up. Please provide a female interpreter if possible."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="sched-meeting-link">External Meeting Link (Zoom / Meet / Teams)</label>
+                    <input type="url" id="sched-meeting-link" placeholder="https://...">
+                </div>
+            </div>
+
+            <!-- Right Column: Summary/Info -->
+            <div style="background: var(--bg-color); padding: 20px; border-radius: 8px; height: fit-content; border: 1px solid var(--border-color);">
+                <h4 style="margin-bottom: 15px;"><i class="fas fa-info-circle"></i> Booking Summary</h4>
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px;">
+                    Please ensure all details are correct. A confirmation email will be sent to your registered address upon booking.
+                </p>
+
+                <div style="margin-bottom: 15px;">
+                    <div style="font-weight: bold; font-size: 0.9rem;">Service Type</div>
+                    <div style="display: flex; align-items: center; gap: 10px; margin-top: 5px;">
+                        <span id="summary-service-type" class="status-badge status-on-call">
+                            <i class="fas fa-video"></i> Video Remote
+                        </span>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <div style="font-weight: bold; font-size: 0.9rem;">Estimated Duration</div>
+                    <div id="summary-duration" style="color: var(--text-muted);">30 Minutes</div>
+                </div>
+
+                <button class="action-btn" style="width: 100%; padding: 15px; font-size: 1rem; font-weight: bold; box-shadow: 0 4px 6px rgba(52, 152, 219, 0.2);" onclick="submitAppointment()">
+                    <i class="fas fa-check-circle"></i> Confirm Booking
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scheduled Appointments List -->
+    <div style="max-width: 1200px; margin: 30px auto 0; text-align: left;">
+    <div class="calllogs-toolbar">
+        <h3 class="calllogs-title">
+            <i class="fas fa-list-alt"></i> Your Scheduled Appointments
+        </h3>
+        <div class="appointments-actions">
+            <input type="text" id="appt-search" placeholder="Search ID or Language..." onkeyup="filterAppointments(true)">
+            <button class="action-btn export-btn" onclick="exportAppointmentsCSV()">
+                <i class="fas fa-file-csv"></i> Export CSV
+            </button>
+        </div>
+    </div>
+
+    <div class="table-container appointments-table-wrap">
+        <table class="appointments-table">
+            <thead>
+                <tr>
+                    <th>Appt ID</th>
+                    <th>Date &amp; Time</th>
+                    <th>Language</th>
+                    <th>Interpreter</th>
+                    <th>Rating</th>
+                    <th>Type</th>
+                    <th>Duration</th>
+                    <th>Actual duration</th>
+                    <th>Status</th>
+                    <th>Notes</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="client-appointments-body"></tbody>
+        </table>
+    </div>
+
+    <div class="appointments-pagination">
+        <button id="btn-appt-prev" class="pager-btn" onclick="changeApptPage(-1)">Previous</button>
+        <span id="appt-page-indicator">Page 1 of 1</span>
+        <button id="btn-appt-next" class="pager-btn" onclick="changeApptPage(1)">Next</button>
+    </div>
+</div>
+
+
+
+
+
+
+<div id="interpreter-selection-modal" class="modal-overlay" style="display:none;">
+    <div class="modal-content" style="max-width:700px; width:95%;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+            <h3 style="margin:0;">Accepted Interpreters</h3>
+            <button onclick="closeInterpreterSelectionModal()" style="border:none; background:none; font-size:1.3rem; cursor:pointer;">&times;</button>
+        </div>
+
+        <div id="interpreter-selection-list">
+            <p style="text-align:center; color:#7f8c8d;">Loading...</p>
+        </div>
+    </div>
+</div>
+</div>
+
+
+
+
+
+        <!-- View: Billing -->
+        <div id="billing" class="view-container hidden">
+            <h2>Billing & Invoices</h2>
+            <div class="stats-grid">
+                <div class="card">
+                    <h3 id="bill-current-due">$0.00</h3>
+                    <p>Current Month Due</p>
+                </div>
+                <div class="card">
+                    <h3 id="bill-talk-time">0m</h3>
+                    <p>Talk Time This Month</p>
+                </div>
+                <div class="card">
+                    <h3 id="bill-last-payment">$0.00</h3>
+                    <p>Last Payment</p>
+                </div>
+            </div>
+            
+            <div class="card" style="text-align: left; margin-top: 30px;">
+                <h3 style="margin-bottom: 20px; color: var(--primary-color);">Invoice History</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Invoice ID</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                
+                            </tr>
+                        </thead>
+                        <tbody id="client-billing-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- View: History -->
+        <div id="history" class="view-container hidden">
+            <div class="card" style="max-width: 1200px; margin: 0 auto; text-align: left;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h3 style="color: var(--primary-color); margin: 0;"><i class="fas fa-history"></i> Call History</h3>
+                    <button class="action-btn" onclick="exportClientHistoryCSV()"><i class="fas fa-file-csv"></i> Export CSV</button>
+                </div>
+                <div class="table-container">
+                    <table>
+    <thead>
+    <tr>
+        <th>Call ID</th>
+        <th>Date &amp; Time</th>
+        <th>Duration</th>
+        <th>Status</th>
+        <th>Rating</th>
+        <th>Service</th>
+        <th>Language</th>
+        <th>Type</th>
+        <th>Queue/Hold</th>
+        <th>Conf. Duration</th>
+    </tr>
+</thead>
+ <tbody id="client-history-body">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- View: Profile -->
+        <div id="profile" class="view-container hidden">
+            <div class="card" style="max-width: 800px; margin: 0 auto; text-align: left;">
+                <h2 style="margin-bottom: 20px; color: var(--primary-color);">Client Profile</h2>
+                
+                <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 30px;">
+                    <div style="text-align: center;">
+                        <div style="position: relative; display: inline-block; margin-bottom: 15px;">
+                            <img
+    src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><circle cx='40' cy='40' r='40' fill='%23eef3f8'/><circle cx='40' cy='30' r='14' fill='%2390a4b8'/><path d='M16 66c4-12 16-18 24-18s20 6 24 18' fill='%2390a4b8'/></svg>"
+    id="client-profile-preview"
+    alt="Profile"
+    style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid var(--gold-500); background:var(--lavender-color);"
+>
+                            <label for="client-profile-upload" style="position: absolute; bottom: 0; right: 0; background: var(--primary-color); color: white; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 2px solid white;">
+                                <i class="fas fa-camera"></i>
+                            </label>
+                            <input type="file" id="client-profile-upload" style="display: none;" accept="image/*" onchange="previewClientProfileImage(this)">
+                            <input type="hidden" id="client-profile-photo-path" value="">
+                        </div>
+                        <h3 id="profile-display-name">Loading...</h3>
+                        <p id="profile-display-id" style="color: var(--text-muted);">ID: ...</p>
+                    </div>
+
+                    <div>
+                        <div class="form-group">
+    <label>Organization Name</label>
+    <input
+        type="text"
+        id="client-profile-name"
+        readonly
+        style="background-color: #d6d9db; cursor: not-allowed;"
+    >
+</div>
+
+<div class="form-group">
+    <label>Email Address</label>
+    <input
+        type="email"
+        id="client-profile-email"
+        readonly
+        style="background-color: var(--lavender-color); cursor: not-allowed;"
+    >
+</div>
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="text" id="client-profile-phone">
+                        </div>
+                        <div class="form-group">
+                            <label>Address</label>
+                            <input type="text" id="client-profile-address">
+                        </div>
+
+
+                        <div class="form-group" style="margin-top: 20px;">
+    <label>Notes</label>
+    <textarea
+        id="client-profile-notes"
+        class="note-pad"
+        style="height: 130px;"
+        maxlength="4000"
+        placeholder="Add notes here (max 500 words)..."></textarea>
+    <small style="color: var(--text-muted);">Maximum 500 words.</small>
+</div>
+                        
+                        <h4 style="margin-top: 30px; margin-bottom: 15px; color: var(--primary-color); border-bottom: 1px solid var(--border-color); padding-bottom: 5px;">Change Password</h4>
+                        <div class="form-group">
+                            <label>New Password</label>
+                            <input type="password" id="client-new-password" placeholder="Enter new password" oninput="checkPasswordStrength(this.value, 'client')">
+                            <div class="password-strength-meter">
+                                <div class="strength-bar" id="client-strength-bar"><div></div></div>
+                                <div class="strength-text" id="client-strength-text"></div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Confirm Password</label>
+                            <input type="password" id="client-confirm-password" placeholder="Confirm new password">
+                            <button class="action-btn" style="margin-top: 10px; background-color: var(--accent-color);" onclick="changeClientPassword()">Update Password</button>
+                        </div>
+                        
+                        <div style="text-align: right; margin-top: 20px;">
+                            <button class="action-btn" onclick="saveClientProfile()">Save Changes</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- View: System Check -->
+        <div id="system-check" class="view-container hidden">
+            <div class="card" style="max-width: 800px; margin: 0 auto; text-align: left;">
+                <h2 style="margin-bottom: 20px; color: var(--primary-color);">System Readiness Check</h2>
+                
+                <div style="margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid var(--border-color);">
+                    <h4><i class="fas fa-wifi"></i> Network Speed Test</h4>
+                    <p style="color: var(--text-muted); margin-bottom: 15px;">Check your internet connection quality before starting a video call.</p>
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <button class="action-btn" onclick="runClientSpeedTest()">Run Speed Test</button>
+                        <div id="client-network-results" style="font-weight: bold; min-height: 20px;"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <h4><i class="fas fa-video"></i> Camera & Microphone Test</h4>
+                    <div style="margin-top: 15px; background: #000; height: 300px; border-radius: 8px; overflow: hidden; position: relative;">
+                        <video id="test-video-preview" autoplay playsinline muted style="width: 100%; height: 100%; object-fit: cover;"></video>
+                    </div>
+                    <div style="margin-top: 15px; display: flex; align-items: center; gap: 10px; padding: 0 20px;">
+                        <i class="fas fa-microphone" style="color: var(--text-muted);"></i>
+                        <div style="flex: 1; height: 8px; background: #eee; border-radius: 4px; overflow: hidden;">
+                            <div id="client-mic-level-bar" style="width: 0%; height: 100%; background: var(--success-color); transition: width 0.1s;"></div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px; display: flex; gap: 10px;">
+                        <button class="action-btn" onclick="startClientCameraTest()">Start Camera</button>
+                        <button class="action-btn" style="background-color: var(--danger-color);" onclick="stopClientCameraTest()">Stop Camera</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- View: Help & Support -->
+        <div id="help" class="view-container hidden">
+            <div class="card" style="max-width: 800px; margin: 0 auto; text-align: left;">
+                <h2 style="margin-bottom: 20px; color: var(--primary-color);">Help & Support</h2>
+                
+                <div style="margin-bottom: 30px;">
+                    <h4 style="color: var(--accent-color); margin-bottom: 15px;"><i class="fas fa-question-circle"></i> Frequently Asked Questions</h4>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <h5 style="font-weight: bold; margin-bottom: 5px;">How do I request an immediate interpreter?</h5>
+                        <p style="color: var(--text-muted);">Navigate to the <strong>Request Call</strong> tab, select the desired language, and choose either Audio or Video call. The system will connect you to the first available interpreter.</p>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <h5 style="font-weight: bold; margin-bottom: 5px;">How do I schedule a future appointment?</h5>
+                        <p style="color: var(--text-muted);">Go to the <strong>Schedule Appt</strong> tab. Fill in the date, time, language, and other details. You can also select a preferred interpreter if you have one.</p>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <h5 style="font-weight: bold; margin-bottom: 5px;">Can I test my equipment before a call?</h5>
+                        <p style="color: var(--text-muted);">Yes! Use the <strong>System Check</strong> tab to test your camera, microphone, and internet connection speed.</p>
+                    </div>
+                </div>
+
+                <div style="border-top: 1px solid var(--border-color); padding-top: 20px; margin-bottom: 20px;">
+                    <h4 style="color: var(--accent-color); margin-bottom: 15px;"><i class="fas fa-paper-plane"></i> Send a Message</h4>
+                    <div class="form-group">
+                        <label>Subject</label>
+                        <select id="support-subject" style="width: 100%; padding: 10px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-color);">
+                            <option>General Inquiry</option>
+                            <option>Technical Issue</option>
+                            <option>Billing Question</option>
+                            <option>Feedback</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Message</label>
+                        <textarea id="support-message" class="note-pad" style="height: 100px;" placeholder="How can we help you?"></textarea>
+                    </div>
+                    <div style="text-align: right;">
+                        <button class="action-btn" onclick="submitSupportTicket()">Submit Ticket</button>
+                    </div>
+                </div>
+
+                <div style="border-top: 1px solid var(--border-color); padding-top: 20px;">
+                    <h4 style="color: var(--accent-color); margin-bottom: 15px;"><i class="fas fa-headset"></i> Contact Support</h4>
+                    <p style="margin-bottom: 20px; color: var(--text-muted);">Our support team is available 24/7 to assist you with any technical issues.</p>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div style="background: var(--bg-color); padding: 20px; border-radius: 8px; border: 1px solid var(--border-color); text-align: center; cursor: pointer; transition: background 0.2s;" onclick="initiateSupportCall()" onmouseover="this.style.backgroundColor='var(--lavender-color)'" onmouseout="this.style.backgroundColor='var(--bg-color)'">
+                            <i class="fas fa-phone-alt" style="font-size: 2rem; color: var(--success-color); margin-bottom: 10px;"></i>
+                            <div style="font-weight: bold;">Call Support</div>
+                            <div style="color: var(--text-muted); margin-top: 5px;">Click to speak with a Manager</div>
+                        </div>
+
+                        <div style="background: var(--bg-color); padding: 20px; border-radius: 8px; border: 1px solid var(--border-color); text-align: center;">
+                            <i class="fas fa-phone-alt" style="font-size: 2rem; color: var(--success-color); margin-bottom: 10px;"></i>
+                            <div style="font-weight: bold;">Call Us Now</div>
+                            <div style="color: var(--text-muted); margin-top: 5px;">+1 316-209-0043</div>
+                        </div>
+
+                        <div style="background: var(--bg-color); padding: 20px; border-radius: 8px; border: 1px solid var(--border-color); text-align: center;">
+                            <i class="fas fa-envelope" style="font-size: 2rem; color: var(--danger-color); margin-bottom: 10px;"></i>
+                            <div style="font-weight: bold;">Email Support</div>
+                            <div style="color: var(--text-muted); margin-top: 5px;">admin@malanguageservices.com</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- View: Settings -->
+        <div id="settings" class="view-container hidden">
+            <div class="card" style="max-width: 800px; margin: 0 auto; text-align: left;">
+                <h2 style="margin-bottom: 20px; color: var(--primary-color);">Settings</h2>
+                
+                <div class="card" style="text-align: left; margin-top: 20px; max-width: 600px; box-shadow: none; border: 1px solid var(--border-color);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border-color);">
+                        <div>
+                            <h4>Dark Mode</h4>
+                            <p style="margin-top: 5px; color: var(--text-muted);">Switch between light and dark themes.</p>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="theme-toggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border-color);">
+                        <div>
+                            <h4>Sound Notifications</h4>
+                            <p style="margin-top: 5px; color: var(--text-muted);">Play a chime for incoming calls.</p>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="sound-toggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div style="margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border-color);">
+                        <h4>Accent Color</h4>
+                        <p style="margin-top: 5px; margin-bottom: 10px; color: var(--text-muted);">Choose a primary color for buttons and highlights.</p>
+                        <div style="display: flex; gap: 10px;">
+                            <button style="background-color: #2e0161; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border-color); cursor: pointer;" onclick="setAccentColor('#3498db')"></button>
+                            <button style="background-color: #830df1; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border-color); cursor: pointer;" onclick="setAccentColor('#1abc9c')"></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pre-Call Checklist Modal -->
+    <div class="modal-overlay" id="checklist-modal">
+        <div class="call-card" style="width: 500px; text-align: left; animation: none;">
+            <h3 style="margin-bottom: 20px; color: var(--primary-color);">Pre-Call Checklist</h3>
+            
+            <div class="form-group">
+                <label class="checklist-item">
+                    <input type="checkbox" name="checklist" required>
+                    <span>Client has consented to the use of an interpreter.</span>
+                </label>
+                <label class="checklist-item">
+                    <input type="checkbox" name="checklist" required>
+                    <span>A private space is available for the call.</span>
+                </label>
+                <label class="checklist-item">
+                    <input type="checkbox" name="checklist">
+                    <span>The client is present and ready to begin.</span>
+                </label>
+                <label class="checklist-item">
+                    <input type="checkbox" name="checklist" id="dial-out-needed">
+                    <span>I will need a dial out.</span>
+                </label>
+            </div>
+
+            <div id="checklist-error" style="color: var(--danger-color); font-weight: bold; margin-bottom: 15px; display: none;">
+                Please confirm the required items before connecting.
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                <button class="action-btn" style="background-color: var(--primary-color);" onclick="closeChecklist()">Cancel</button>
+                <button id="confirm-connect-btn" class="action-btn" onclick="confirmAndConnect()">Confirm & Connect</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Call Status Modal -->
+    <div class="modal-overlay" id="client-call-status">
+        <div class="call-card" style="animation: none; background: #E4F6F6; border: 1px solid var(--accent-color);">
+    <h3 id="status-message" style="color: var(--accent-color); margin-bottom: 10px;"><i class="fas fa-spinner fa-spin"></i> Connecting...</h3>
+            <p id="client-call-waiting-text">Waiting for an interpreter to accept...</p>
+            <video id="client-preview-video" autoplay playsinline muted style="width: 120px; height: 90px; background: #000; border-radius: 4px; margin: 15px auto; display: block; object-fit: cover; border: 2px solid var(--accent-color);"></video>
+            <button class="action-btn" style="background-color: var(--danger-color); margin-top: 15px;" onclick="cancelRequest()">Cancel Request</button>
+        </div>
+    </div>
+
+    <!-- Client Video Modal (Simulated for Client Side) -->
+    <div class="modal-overlay" id="client-video-modal">
+    <div class="client-call-modal">
+        <div class="client-call-video-wrap">
+            <video id="client-remote-video" autoplay playsinline class="client-remote-video"></video>
+
+            <div class="client-call-topbar">
+                <div class="client-call-badge">
+                    <i class="fas fa-circle" style="font-size:10px;"></i>
+                    Live Connection
+                </div>
+
+                <div id="client-network-indicator" class="client-network-indicator" style="display:none;">
+                    <i class="fas fa-signal"></i>
+                    <span id="client-network-text">Good</span>
+                </div>
+            </div>
+
+            <div id="client-call-timer" class="client-call-timer">00:00:00</div>
+
+            <video id="client-local-video" autoplay playsinline muted class="client-local-video"></video>
+
+            <button onclick="toggleClientPiP()" class="client-pip-btn" title="Picture-in-Picture">
+                <i class="fas fa-external-link-alt"></i>
+            </button>
+
+            <div class="client-call-controls">
+                <button onclick="toggleClientAudio()" id="btn-client-mute" class="client-circle-btn" title="Mute Microphone">
+                    <i class="fas fa-microphone"></i>
+                </button>
+
+                <button onclick="toggleClientVideo()" id="btn-client-video" class="client-circle-btn" title="Stop Camera">
+                    <i class="fas fa-video"></i>
+                </button>
+
+                <button onclick="toggleClientDialPad()" class="client-circle-btn client-dial-btn" title="Dial Out">
+                    <i class="fas fa-phone-plus"></i>
+                </button>
+                
+                <button onclick="openEscalationModal()" class="client-circle-btn client-escalate-btn" id="client-escalate-btn" title="Escalate Issue">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </button>
+
+                <button onclick="endClientCall()" class="client-circle-btn client-end-btn" title="End Call">
+                    <i class="fas fa-phone-slash"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="client-dial-pad" class="client-dial-pad-modal" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                <h4 style="margin:0; color:var(--primary-color);">Dial Out</h4>
+                <button onclick="toggleClientDialPad()" style="background:none; border:none; font-size:1.2rem; cursor:pointer; color:var(--text-muted);">&times;</button>
+            </div>
+
+            <div class="dial-pad-container">
+                <div style="display:flex; gap:10px; margin-bottom:15px;">
+                    <select id="client-country-code" style="width:80px; padding:8px; border:1px solid var(--border-color); border-radius:6px;"></select>
+                    <input type="text" id="client-dial-input" placeholder="Number..." readonly style="flex:1; padding:10px; font-size:1.2rem; text-align:center; border:1px solid var(--border-color); border-radius:6px;">
+                </div>
+
+                <div class="dial-grid">
+                    <button onclick="clientDialDigit('1')">1</button>
+                    <button onclick="clientDialDigit('2')">2</button>
+                    <button onclick="clientDialDigit('3')">3</button>
+                    <button onclick="clientDialDigit('4')">4</button>
+                    <button onclick="clientDialDigit('5')">5</button>
+                    <button onclick="clientDialDigit('6')">6</button>
+                    <button onclick="clientDialDigit('7')">7</button>
+                    <button onclick="clientDialDigit('8')">8</button>
+                    <button onclick="clientDialDigit('9')">9</button>
+                    <button onclick="clientDialDigit('*')">*</button>
+                    <button onclick="clientDialDigit('0')">0</button>
+                    <button onclick="clientDialDigit('#')">#</button>
+                </div>
+
+                <div style="display:flex; gap:10px; justify-content:center; margin-top:15px;">
+                    <button class="action-btn" style="background-color:#95a5a6; flex:1;" onclick="clientClearDial()">Clear</button>
+                    <button class="action-btn" style="background-color:var(--success-color); flex:1;" onclick="initiateClientDialOut()">
+                        <i class="fas fa-phone"></i> Call
+                    </button>
+                </div>
+
+                <div id="client-dial-status" style="margin-top:10px; text-align:center; color:var(--text-muted); font-size:0.8rem; height:1.2em;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+    <!-- Client Rating Modal -->
+    <div class="modal-overlay" id="client-rating-modal">
+        <div class="call-card" style="width: 450px; animation: none; text-align: left;">
+            <h3 style="margin-bottom: 20px; color: var(--primary-color);">Rate Your Interpreter</h3>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: bold;">Interpreter Quality</label>
+                <div class="star-rating" id="client-rating-stars" data-rating="0">
+                    <i class="far fa-star" data-value="1"></i><i class="far fa-star" data-value="2"></i><i class="far fa-star" data-value="3"></i><i class="far fa-star" data-value="4"></i><i class="far fa-star" data-value="5"></i>
+                </div>
+            </div>
+
+            <textarea id="client-rating-comments" class="note-pad" style="height: 80px; margin-bottom: 20px;" placeholder="Optional comments..."></textarea>
+            
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button class="action-btn" style="background-color: #95a5a6;" onclick="skipClientRating()">Skip</button>
+                <button class="action-btn" onclick="submitClientRating()">Submit Rating</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reschedule Modal -->
+    <div class="modal-overlay" id="reschedule-modal">
+        <div class="call-card" style="width: 400px; text-align: left; animation: none;">
+            <h3 style="margin-bottom: 20px; color: var(--primary-color);">Reschedule Appointment</h3>
+            <p style="margin-bottom: 15px; color: var(--text-muted);">Select a new date and time.</p>
+            
+            <div class="form-group">
+                <label>New Date</label>
+                <input type="date" id="resched-date">
+            </div>
+            <div class="form-group">
+                <label>New Time</label>
+                <input type="time" id="resched-time">
+            </div>
+            <div class="form-group">
+                <label>Reason for Rescheduling</label>
+                <textarea id="resched-reason" class="note-pad" style="height: 80px;" placeholder="e.g. Conflict with another meeting"></textarea>
+            </div>
+            
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                <button class="action-btn" style="background-color: #95a5a6;" onclick="closeRescheduleModal()">Cancel</button>
+                <button class="action-btn" onclick="submitReschedule()">Confirm Reschedule</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Session Timeout Warning Modal -->
+    <div class="modal-overlay" id="session-timeout-modal" style="z-index: 9999;">
+        <div class="call-card" style="width: 400px; text-align: center; animation: none;">
+            <div style="font-size: 3rem; color: var(--danger-color); margin-bottom: 10px;">
+                <i class="fas fa-hourglass-half"></i>
+            </div>
+            <h3>Session Timeout</h3>
+            <p>You will be logged out in <span id="session-countdown" style="font-weight: bold; color: var(--danger-color);">60</span> seconds due to inactivity.</p>
+            <div style="margin-top: 20px;">
+                <button id="btn-stay-logged-in" class="action-btn">I'm still here</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Escalation Modal -->
+
+    <div id="client-escalation-modal" class="modal-overlay" style="display:none;">
+    <div class="modal-content" style="max-width:520px; width:95%; background:#fff; border-radius:16px; padding:22px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h3 style="margin:0; color:var(--danger-color);">
+                <i class="fas fa-bell"></i> Escalate Issue
+            </h3>
+            <button onclick="closeEscalationModal()" style="border:none; background:none; font-size:1.4rem; cursor:pointer;">&times;</button>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:12px;">
+            <label>
+                <strong>Reason</strong>
+                <select id="client-escalation-reason" style="width:100%; margin-top:6px; padding:10px; border:1px solid var(--border-color); border-radius:8px;">
+                    <option value="Audio problem">Audio problem</option>
+                    <option value="Video problem">Video problem</option>
+                    <option value="Interpreter unavailable">Interpreter unavailable</option>
+                    <option value="Wrong language">Wrong language</option>
+                    <option value="Connection dropped">Connection dropped</option>
+                    <option value="Long wait / no interpreter response">Long wait / no interpreter response</option>
+                    <option value="Need manager support">Need manager support</option>
+                    <option value="Other">Other</option>
+                </select>
+            </label>
+
+            <label>
+                <strong>Severity</strong>
+                <select id="client-escalation-severity" style="width:100%; margin-top:6px; padding:10px; border:1px solid #ddd; border-radius:8px;">
+                    <option value="normal">Normal</option>
+                    <option value="urgent" selected>Urgent</option>
+                    <option value="critical">Critical</option>
+                </select>
+            </label>
+
+            <label>
+                <strong>Details</strong>
+                <textarea id="client-escalation-details" rows="4" placeholder="Describe the issue..." style="width:100%; margin-top:6px; padding:10px; border:1px solid #ddd; border-radius:8px; resize:vertical;"></textarea>
+            </label>
+
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:6px;">
+                <button class="action-btn" style="background:#95a5a6;" onclick="closeEscalationModal()">Cancel</button>
+               <button class="action-btn" style="background:var(--warning-color); color:#3b2a00;" onclick="submitManualEscalation()">Send Escalation</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script src="//sdk.twilio.com/js/video/releases/2.15.3/twilio-video.min.js"></script>
+    <script src="app-config.js"></script>
+<script src="fetch-interceptor.js"></script>
+<script defer src="client-portal.js"></script>
+<script defer src="client-interpreter-call.js"></script>
+</body>
+</html>

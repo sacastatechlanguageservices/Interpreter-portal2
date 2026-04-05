@@ -1,0 +1,2093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="logo.png" type="image/x-icon">
+    <meta name="api-base-url" content="https://mainterpreter.com">
+    <title>Mid-American-Interpreters</title>
+    <!-- Using FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+       /* --- Chat (Professional WhatsApp-like) --- */
+.chat-interface {
+    display: flex;
+    height: calc(100vh - 180px);
+    background: var(--card-bg);
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    overflow: hidden;
+    margin-top: 20px;
+    border: 1px solid var(--border-color);
+}
+
+.chat-list {
+    width: 320px;
+    min-width: 320px;
+    background: var(--header-bg);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+}
+
+.chat-contact {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-color);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-main);
+    transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.chat-contact:hover {
+    background: rgba(0,0,0,0.03);
+}
+
+.chat-contact.active {
+    background: rgba(52, 152, 219, 0.10);
+    border-left: 4px solid var(--accent-color);
+    padding-left: 12px;
+}
+
+.avatar-sm {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+}
+
+.chat-contact > div:last-child {
+    min-width: 0;
+    flex: 1;
+}
+
+.chat-contact > div:last-child div:first-child {
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 4px;
+}
+
+.chat-contact > div:last-child div:last-child {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.chat-window {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background:
+        linear-gradient(rgba(244,247,246,0.92), rgba(244,247,246,0.92)),
+        radial-gradient(circle at top left, rgba(52,152,219,0.05), transparent 35%),
+        radial-gradient(circle at bottom right, rgba(39,174,96,0.05), transparent 35%);
+    position: relative;
+}
+
+[data-theme="dark"] .chat-window {
+    background:
+        linear-gradient(rgba(18,18,18,0.96), rgba(18,18,18,0.96)),
+        radial-gradient(circle at top left, rgba(52,152,219,0.08), transparent 35%),
+        radial-gradient(circle at bottom right, rgba(39,174,96,0.06), transparent 35%);
+}
+
+.chat-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.chat-header .chat-header-info {
+    min-width: 0;
+}
+
+.chat-header .chat-header-title {
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 2px;
+}
+
+.chat-header .chat-header-subtitle {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.chat-messages {
+    flex: 1;
+    padding: 20px 22px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scroll-behavior: smooth;
+}
+
+.chat-messages::-webkit-scrollbar {
+    width: 8px;
+}
+.chat-messages::-webkit-scrollbar-track {
+    background: transparent;
+}
+.chat-messages::-webkit-scrollbar-thumb {
+    background: rgba(127,140,141,0.35);
+    border-radius: 10px;
+}
+.chat-messages::-webkit-scrollbar-thumb:hover {
+    background: rgba(127,140,141,0.55);
+}
+
+.message {
+    max-width: 72%;
+    padding: 10px 12px 8px;
+    border-radius: 12px;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    position: relative;
+    word-break: break-word;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+}
+
+.message p {
+    margin: 0;
+    padding-right: 48px;
+}
+
+.message.received {
+    align-self: flex-start;
+    background: #ffffff;
+    color: #1f2d3d;
+    border-top-left-radius: 4px;
+}
+
+.message.sent {
+    align-self: flex-end;
+    background: #d9fdd3;
+    color: #1f2d3d;
+    border-top-right-radius: 4px;
+}
+
+[data-theme="dark"] .message.received {
+    background: #202c33;
+    color: #e9edef;
+}
+
+[data-theme="dark"] .message.sent {
+    background: #005c4b;
+    color: #e9edef;
+}
+
+.message.received::before,
+.message.sent::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    width: 10px;
+    height: 12px;
+}
+
+.message.received::before {
+    left: -4px;
+    background: inherit;
+    clip-path: polygon(100% 0, 0 0, 100% 100%);
+}
+
+.message.sent::before {
+    right: -4px;
+    background: inherit;
+    clip-path: polygon(0 0, 0 100%, 100% 0);
+}
+
+.msg-time {
+    font-size: 0.7rem;
+    opacity: 0.75;
+    position: absolute;
+    right: 10px;
+    bottom: 6px;
+    white-space: nowrap;
+}
+
+.chat-input-area {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--header-bg);
+}
+
+.chat-input-area input {
+    flex: 1;
+    padding: 12px 16px;
+    border: 1px solid transparent;
+    border-radius: 24px;
+    background: var(--bg-color);
+    color: var(--text-main);
+    font-size: 0.95rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.chat-input-area input:focus {
+    outline: none;
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px rgba(52,152,219,0.12);
+}
+
+.chat-input-area .action-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    background: var(--accent-color);
+    box-shadow: 0 4px 12px rgba(52,152,219,0.25);
+}
+
+.chat-input-area .action-btn:hover {
+    transform: scale(1.03);
+}
+
+@media (max-width: 900px) {
+    .chat-interface {
+        flex-direction: column;
+        height: auto;
+        min-height: 70vh;
+    }
+
+    .chat-list {
+        width: 100%;
+        min-width: 100%;
+        max-height: 220px;
+        overflow-y: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .chat-window {
+        min-height: 420px;
+    }
+
+    .message {
+        max-width: 86%;
+    }
+}
+
+.nav-icon-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    margin-right: 15px;
+    flex-shrink: 0;
+}
+
+.sidebar.collapsed .nav-icon-wrap {
+    margin-right: 0;
+}
+
+.chat-unread-badge {
+    position: absolute;
+    top: -8px;
+    right: -10px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #e74c3c;
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    border: 2px solid var(--primary-color);
+}
+
+.nav-item i {
+    margin-right: 0;
+    width: auto;
+    text-align: center;
+}
+
+#history table {
+    font-size: 0.84rem;
+}
+
+#history th,
+#history td {
+    padding: 10px 12px;
+    vertical-align: middle;
+}
+
+#history th {
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+}
+
+#history .status-badge {
+    font-size: 0.72rem;
+    padding: 4px 8px;
+}
+
+.profile-photo-wrap {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 16px;
+}
+
+#profile-preview,
+.sidebar-profile img {
+    width: 110px;
+    height: 110px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid #3498db;
+    display: block;
+    margin: 0 auto 14px;
+}
+
+.profile-camera-btn {
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #2c3e50;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+}
+
+.sidebar-profile h4 {
+    font-size: 1.1rem;
+    margin: 8px 0 4px;
+    font-weight: 700;
+}
+
+#sidebar-id-display {
+    font-size: 0.92rem;
+    color: #d6e4f0;
+}
+
+.top-logout-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #e74c3c;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+    margin-left: 12px;
+}
+
+.top-logout-btn:hover {
+    background: #c0392b;
+    transform: translateY(-1px);
+}
+
+.top-logout-btn i {
+    font-size: 0.9rem;
+}
+
+
+
+
+/* --- Professional Incoming Call Modal --- */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 23, 42, 0.62);
+    backdrop-filter: blur(8px);
+    z-index: 9999;
+    padding: 24px;
+}
+
+.professional-incoming-call {
+    width: min(900px, 94vw);
+    min-height: 420px;
+    border-radius: 28px;
+    padding: 40px 32px 34px;
+    background: linear-gradient(135deg, #331C58 0%, #4B2A7B 52%, #007D7D 100%);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.professional-incoming-call::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at top left, rgba(255,255,255,0.18), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(255,255,255,0.12), transparent 30%);
+    pointer-events: none;
+}
+
+.incoming-call-center {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    margin-bottom: 42px;
+}
+
+.incoming-avatar-wrap {
+    width: 118px;
+    height: 118px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #fff;
+    border: 4px solid rgba(255,255,255,0.9);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.18);
+    margin-bottom: 20px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#incoming-caller-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+}
+
+.incoming-avatar-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #7c3aed;
+    font-size: 2.2rem;
+    background: #ffffff;
+}
+
+.incoming-call-text h2 {
+    color: #ffffff;
+    font-size: 2rem;
+    font-weight: 800;
+    margin: 0 0 10px;
+    letter-spacing: 0.01em;
+}
+
+.incoming-call-text h3 {
+    color: #ffffff;
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin: 0 0 10px;
+}
+
+.incoming-call-text p {
+    color: rgba(255,255,255,0.94);
+    font-size: 1rem;
+    font-weight: 500;
+    margin: 0;
+}
+
+.incoming-call-actions {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 22px;
+    align-items: center;
+}
+
+.incoming-call-btn {
+    min-width: 150px;
+    height: 58px;
+    border: none;
+    border-radius: 999px;
+    color: #fff;
+    font-size: 0.98rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.18);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+}
+
+.incoming-call-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px rgba(0,0,0,0.22);
+}
+
+.incoming-call-btn.reject-btn {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+.incoming-call-btn.accept-btn {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+}
+
+.incoming-call-btn i {
+    font-size: 1rem;
+}
+
+@media (max-width: 640px) {
+    .professional-incoming-call {
+        min-height: 360px;
+        padding: 28px 20px 26px;
+    }
+
+    .incoming-call-text h2 {
+        font-size: 1.6rem;
+    }
+
+    .incoming-call-text h3 {
+        font-size: 1.1rem;
+    }
+
+    .incoming-call-actions {
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .incoming-call-btn {
+        width: 100%;
+        max-width: 260px;
+    }
+}
+
+/* ===== Interpreter Active Call Layout ===== */
+#script-modal {
+    background: transparent !important;
+    backdrop-filter: none !important;
+    align-items: stretch;
+    justify-content: stretch;
+    padding: 0;
+    z-index: 10000;
+    pointer-events: none;
+}
+
+#script-modal .interpreter-call-shell {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+}
+
+/* Main active call window */
+#script-modal .interpreter-call-window {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(1100px, 92vw);
+    height: min(78vh, 760px);
+    background: #111;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 24px 70px rgba(0,0,0,0.38);
+    z-index: 10001;
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Floating script panel */
+#script-modal .interpreter-script-panel {
+    position: fixed;
+    top: 22px;
+    right: 22px;
+    width: min(430px, 32vw);
+    max-height: calc(100vh - 44px);
+    overflow-y: auto;
+    background: var(--card-bg);
+    color: var(--text-main);
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.28);
+    border: 1px solid var(--border-color);
+    z-index: 10003;
+    pointer-events: auto;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+#script-modal .interpreter-script-panel.hidden-panel {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+    pointer-events: none;
+}
+
+#script-modal .script-panel-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 16px;
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--border-color);
+    border-radius: 20px 20px 0 0;
+}
+
+#script-modal .script-panel-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+#script-modal .script-panel-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#script-modal .script-toggle-btn,
+#script-modal .script-close-btn {
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 10px;
+    background: var(--bg-color);
+    color: var(--text-main);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#script-modal .script-panel-body {
+    padding: 14px 16px 16px;
+}
+
+/* Floating show button when script is hidden */
+#script-modal .script-show-fab {
+    position: fixed;
+    top: 22px;
+    right: 22px;
+    z-index: 10004;
+    height: 46px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 999px;
+    background: var(--accent-color);
+    color: #fff;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.24);
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    pointer-events: auto;
+    font-weight: 700;
+}
+
+#script-modal.script-collapsed .script-show-fab {
+    display: inline-flex;
+}
+
+#script-modal.script-collapsed .interpreter-script-panel {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+    pointer-events: none;
+}
+
+/* Active call content area */
+#script-modal .interpreter-call-content {
+    flex: 1;
+    position: relative;
+    background: #000;
+    overflow: hidden;
+}
+
+#script-modal .interpreter-local-video,
+#script-modal .interpreter-remote-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #000;
+    display: block;
+}
+
+#script-modal .interpreter-remote-video {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+#script-modal .interpreter-local-video {
+    position: absolute;
+    right: 20px;
+    bottom: 90px;
+    width: 240px;
+    height: 150px;
+    z-index: 3;
+    border-radius: 16px;
+    border: 3px solid rgba(255,255,255,0.9);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.35);
+    transform: scaleX(-1);
+}
+
+/* topbar */
+#script-modal .interpreter-call-topbar {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    right: 18px;
+    z-index: 4;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+#script-modal .interpreter-call-badge,
+#script-modal .interpreter-network-indicator {
+    background: rgba(0,0,0,0.58);
+    color: #fff;
+    border-radius: 999px;
+    padding: 10px 14px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    backdrop-filter: blur(6px);
+}
+
+#script-modal .interpreter-top-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+#script-modal .interpreter-top-btn {
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 12px;
+    background: rgba(0,0,0,0.58);
+    color: #fff;
+    cursor: pointer;
+}
+
+/* bottom controls */
+#script-modal .interpreter-call-controls {
+    position: absolute;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    border-radius: 999px;
+    background: rgba(0,0,0,0.30);
+    backdrop-filter: blur(8px);
+}
+
+#script-modal .interpreter-circle-btn {
+    width: 54px;
+    height: 54px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+#script-modal .interpreter-circle-btn.danger {
+    background: #d63b30;
+}
+
+#script-modal .interpreter-circle-btn.active-toggle {
+    background: var(--danger-color);
+}
+
+@media (max-width: 1100px) {
+    #script-modal .interpreter-script-panel {
+        width: min(420px, 42vw);
+    }
+}
+
+@media (max-width: 860px) {
+    #script-modal .interpreter-call-window {
+        width: 100vw;
+        height: 100vh;
+        border-radius: 0;
+    }
+
+    #script-modal .interpreter-script-panel {
+        width: calc(100vw - 24px);
+        right: 12px;
+        top: 12px;
+        max-height: 50vh;
+    }
+
+    #script-modal .interpreter-local-video {
+        width: 150px;
+        height: 96px;
+        right: 14px;
+        bottom: 92px;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.table-container {
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    overflow: auto;
+    background: var(--card-bg);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+}
+
+th {
+    background: linear-gradient(to bottom, #f9fafb, #f3f6f9);
+    color: #5f6b7a;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 11px 14px;
+}
+
+td {
+    padding: 10px 14px;
+    font-size: 0.8rem;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+
+tbody tr:nth-child(even) {
+    background-color: rgba(0, 0, 0, 0.015);
+}
+
+tbody tr:hover {
+    background-color: rgba(52, 152, 219, 0.05);
+}
+
+
+
+
+
+
+
+
+
+/* --- Notifications --- */
+header,
+.user-controls,
+.notification-wrapper {
+    overflow: visible !important;
+}
+
+.notification-wrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    margin-right: 15px;
+}
+
+.notification-badge {
+    position: absolute;
+    top: -6px;
+    right: -8px;
+    background: var(--danger-color);
+    color: #fff;
+    border-radius: 999px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    font-size: 0.7rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+}
+
+.notification-dropdown {
+    display: none;
+    position: fixed;
+    top: 70px; /* adjust if needed */
+    right: 110px; /* adjust based on logout button spacing */
+    width: 320px;
+    max-height: 420px;
+    overflow-y: auto;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.18);
+    z-index: 99999;
+}
+
+.notification-dropdown.show {
+    display: block;
+}
+
+.notification-header {
+    padding: 15px;
+    border-bottom: 1px solid var(--border-color);
+    font-weight: bold;
+    color: var(--text-main);
+    position: sticky;
+    top: 0;
+    background: var(--card-bg);
+    z-index: 1;
+}
+
+.notification-item {
+    padding: 15px;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.9rem;
+    color: var(--text-main);
+}
+
+.notification-item:last-child {
+    border-bottom: none;
+}
+
+.notification-item:hover {
+    background-color: var(--bg-color);
+}
+
+.notification-time {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 5px;
+}
+
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="brand">Mid-American<br><span style="color:var(--gold-500)">Language Services</span></div>
+        <div class="sidebar-profile">
+            <img src="" alt="Profile">
+            <h4></h4>
+            <p id="sidebar-id-display">ID: ...</p>
+        </div>
+        <a href="#" class="nav-item active" onclick="switchView('dashboard', this); return false;">
+            <i class="fas fa-tachometer-alt"></i> Dashboard
+        </a>
+        <a href="#" class="nav-item" onclick="switchView('appointments', this); return false;">
+            <i class="fas fa-calendar-check"></i> Appointments
+        </a>
+        <a href="#" class="nav-item" onclick="switchView('history', this); return false;">
+            <i class="fas fa-history"></i> Call Logs
+        </a>
+        <a href="#" class="nav-item" onclick="switchView('profile', this); return false;">
+            <i class="fas fa-user"></i> Profile
+        </a>
+       
+
+        <a href="#" class="nav-item" onclick="switchView('resources', this); return false;">
+            <i class="fas fa-book"></i> Resources
+        </a>
+        <a href="#" class="nav-item" onclick="switchView('video-test', this); return false;">
+            <i class="fas fa-video"></i> Video Test
+        </a>
+        <a href="#" class="nav-item" onclick="switchView('settings', this); return false;">
+            <i class="fas fa-cog"></i> Settings
+        </a>
+        <div class="sidebar-footer">
+            <div class="system-status">
+                <span class="status-dot"></span>
+                <span>System Operational</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <header>
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <button class="action-btn" style="background: transparent; color: var(--text-main); padding: 5px; font-size: 1.1rem;" onclick="toggleSidebar()" title="Collapse Sidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="page-title" id="page-title">Dashboard</div>
+            </div>
+            <div class="user-controls">
+                <div class="status-wrapper">
+                    <span class="status-label" id="status-text" style="color: #95a5a6;">Offline</span>
+                    <label class="switch">
+                        <input type="checkbox" id="status-toggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <!-- Notifications -->
+                <div class="notification-wrapper">
+    <i class="fas fa-bell" style="font-size: 1.2rem; color: var(--text-muted);"></i>
+    <span class="notification-badge">2</span>
+
+    <div class="notification-dropdown" id="notification-dropdown">
+        <div class="notification-header">Notifications</div>
+        <div id="notification-list">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+</div>
+</div>
+                
+
+            <button id="top-logout-btn" class="top-logout-btn" onclick="logoutUser()">
+    <i class="fas fa-sign-out-alt"></i>
+    <span>Logout</span>
+</button>
+
+        </header>
+
+        <!-- Dashboard View -->
+        <div id="dashboard" class="view-container">
+            <div class="stats-grid">
+                <div class="card">
+                    <h3 id="stat-calls">0</h3>
+                    <p>Calls Today</p>
+                </div>
+                <div class="card">
+                    <h3 id="stat-rating">0.0</h3>
+                    <p>Average Rating</p>
+                </div>
+                <div class="card">
+                    <h3 id="stat-earnings">$0.00</h3>
+                    <p>Earnings Today</p>
+                </div>
+            </div>
+
+            <div style="text-align: right; margin-bottom: 20px;">
+                <button class="action-btn" onclick="showTalkTimeModal()"><i class="fas fa-clock"></i> View Talk Time Stats</button>
+            </div>
+
+            <!-- Earnings Chart -->
+            <div class="card" style="margin-bottom: 30px;">
+                <h4 style="text-align: left; margin-bottom: 20px; color: var(--text-muted);">Weekly Earnings Overview</h4>
+                <div class="chart-container" id="earnings-chart">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <div class="card" style="text-align: left;">
+                <h4><i class="fas fa-info-circle"></i> Status Monitor</h4>
+                <p style="margin-top: 10px;" id="monitor-msg">You are currently <strong>Offline</strong>. You will not receive on-demand calls.</p>
+                
+                <!-- Helper for demo purposes -->
+                <button class="demo-trigger" onclick="simulateIncomingCall()">
+                    <i class="fas fa-bug"></i> Click here to simulate an Incoming Call (Demo)
+                </button>
+            </div>
+
+            <!-- Quick Notes Widget -->
+            <div class="card" style="text-align: left; margin-top: 20px;">
+                <h4><i class="fas fa-sticky-note"></i> Quick Notes</h4>
+                <textarea id="quick-notes" class="note-pad" placeholder="Type temporary notes here..."></textarea>
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 5px;">Notes are saved automatically to your browser.</p>
+            </div>
+
+            <!-- To-Do List Widget -->
+            <div class="card" style="text-align: left; margin-top: 20px;">
+                <h4><i class="fas fa-check-square"></i> To-Do List</h4>
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <input type="text" id="todo-input" placeholder="Add a new task..." style="flex: 1; padding: 8px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--bg-color); color: var(--text-main);">
+                    <button class="action-btn" onclick="addTodo()">Add</button>
+                </div>
+                <ul id="todo-list" class="todo-list"></ul>
+            </div>
+
+            <!-- Break Timer Widget -->
+            <div class="card" style="text-align: left; margin-top: 20px;">
+                <h4><i class="fas fa-coffee"></i> Break Timer</h4>
+                <div style="text-align: center; margin-top: 15px;">
+                    <div id="timer-display" class="timer-display">00:00</div>
+                    <div style="display: flex; gap: 10px; justify-content: center; margin-top: 15px;">
+                        <button class="action-btn" onclick="startBreakTimer(5)">5m</button>
+                        <button class="action-btn" onclick="startBreakTimer(15)">15m</button>
+                        <button class="action-btn" onclick="startBreakTimer(30)">30m</button>
+                        <button class="action-btn" style="background-color: var(--danger-color);" onclick="stopBreakTimer()">Stop</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Appointments View -->
+        <div id="appointments" class="view-container hidden">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Time</th>
+                            <th>Language</th>
+                            <th>Client</th>
+                            <th>Duration</th>
+                            <th>Actual duration</th>
+                            <th>Type</th>
+                            <th>Category</th>
+                            <th>Rating</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="appointments-table-body">
+                        <!-- Populated by JS from Firebase -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Placeholder Views -->
+        <div id="history" class="view-container hidden">
+            <div style="margin-bottom: 15px; display: flex; justify-content: flex-end; align-items: center; gap: 10px;">
+                <label for="history-start-date">Date Range:</label>
+                <input type="date" id="history-start-date" style="padding: 5px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main);" onchange="filterHistory(true)">
+                <label for="history-end-date">to</label>
+                <input type="date" id="history-end-date" style="padding: 5px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main);" onchange="filterHistory(true)">
+                <input type="text" id="history-search" placeholder="Search language, service, or requestor..." ... style="padding: 5px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main);" onkeyup="filterHistory(true)">
+                <label for="history-sort">Sort by:</label>
+                <select id="history-sort" style="padding: 5px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main);" onchange="filterHistory()">
+                    <option value="date-desc">Date (Newest)</option>
+                    <option value="date-asc">Date (Oldest)</option>
+                    <option value="lang">Language</option>
+                </select>
+            </div>
+            <button class="action-btn" onclick="downloadCSV()">Download CSV</button>
+            <div class="table-container">
+                <table>
+                    <thead>
+    <tr>
+        <th>Call ID</th>
+        <th>Date & Time</th>
+        <th>Duration</th>
+        <th>Status</th>
+        <th>Requestor</th>
+        <th>Rating</th>
+        <th>Service</th>
+        <th>Language</th>
+        <th>Type</th>
+        <th>Queue/Hold</th>
+        <th>Conf. Duration</th>
+        <th>Pay</th>
+    </tr>
+</thead>
+<tbody id="history-table-body"></tbody>
+                    
+                        <!-- Populated by JS -->
+                         
+                </table>
+            </div>
+            <div style="margin-top: 15px; display: flex; justify-content: flex-end; align-items: center; gap: 10px;">
+                <button id="btn-prev" class="action-btn" style="background-color: #95a5a6;" onclick="changePage(-1)">Previous</button>
+                <span id="page-indicator">Page 1 of 1</span>
+                <button id="btn-next" class="action-btn" style="background-color: #95a5a6;" onclick="changePage(1)">Next</button>
+            </div>
+        </div>
+        
+        <!-- Profile View -->
+        <div id="profile" class="view-container hidden">
+            <h2>My Profile</h2>
+            
+            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 20px; margin-top: 20px;">
+                <!-- Left Column: Identity & Image -->
+                <div class="card" style="text-align: center;">
+                    <div class="profile-photo-wrap">
+    <img id="profile-preview" alt="Profile Photo">
+    <label for="profile-upload" class="profile-camera-btn">
+        <i class="fas fa-camera"></i>
+    </label>
+    <input type="file" id="profile-upload" accept="image/*" onchange="previewProfileImage(this)" hidden>
+    <input type="hidden" id="profile-photo-path" value="">
+</div>
+                    <h3 id="profile-card-name" style="margin-top: 15px;">Interpreter</h3>
+                    
+                    <div class="form-group" style="text-align: left; margin-top: 20px;">
+                        <label>Interpreter ID (Read-Only)</label>
+                        <input type="text" id="profile-id" value="39215454" readonly style="background-color: #eee; cursor: not-allowed;">
+                    </div>
+                </div>
+
+                <!-- Right Column: General & Contact -->
+                <div class="card" style="text-align: left;">
+                    <h4>General Information</h4>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="profile-name" value="">
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="profile-email" value="">
+                        </div>
+                        <div class="form-group">
+                            <label>Mobile</label>
+                            <input type="text" id="profile-mobile" value="">
+                        </div>
+                        <div class="form-group">
+                            <label>Phone</label>
+                            <input type="text" id="profile-phone" value="">
+                        </div>
+                    </div>
+                    
+                    <h4 style="margin-top: 20px;">Address</h4>
+                    <div class="form-group" style="margin-top: 15px;">
+                        <label>Street Address</label>
+                        <input type="text" id="profile-address-street" value="">
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;">
+                        <div class="form-group">
+                            <label>City</label>
+                            <input type="text" id="profile-address-city" value="">
+                        </div>
+                        <div class="form-group">
+                            <label>Region</label>
+                            <input type="text" id="profile-address-region" value="">
+                        </div>
+                        <div class="form-group">
+                            <label>Zip/Postal</label>
+                            <input type="text" id="profile-address-zip" value="">
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="form-group">
+                            <label>Country</label>
+                            <input type="text" id="profile-address-country" value="">
+                        </div>
+                        <div class="form-group">
+                            <label>Timezone</label>
+                            <input type="text" id="profile-address-timezone" value="">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Languages -->
+            <div class="card" style="text-align: left; margin-top: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h4>Languages</h4>
+                    <button class="action-btn" onclick="document.getElementById('add-lang-form').classList.toggle('hidden')"><i class="fas fa-plus"></i> Add</button>
+                </div>
+                
+                <div id="add-lang-form" class="hidden" style="margin-top: 15px; padding: 15px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-color);">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="form-group">
+                            <label>Language A (Source)</label>
+                            <select id="lang-select-1" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--bg-color); color: var(--text-main);"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Language B (Target)</label>
+                            <select id="lang-select-2" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--bg-color); color: var(--text-main);"></select>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 15px;">
+                        <div class="form-group">
+                            <label>Specialized Types (comma separated)</label>
+                            <input type="text" id="lang-types" placeholder="e.g. Medical, Legal">
+                        </div>
+                        <div class="form-group">
+                            <label>Years Exp</label>
+                            <input type="number" id="lang-exp" placeholder="3">
+                        </div>
+                    </div>
+                    <div style="text-align: right;">
+                        <button class="action-btn" style="background-color: var(--text-muted);" onclick="document.getElementById('add-lang-form').classList.add('hidden')">Cancel</button>
+                        <button class="action-btn" onclick="addLanguagePair()">Save</button>
+                    </div>
+                </div>
+                <div class="table-container" style="margin-top: 15px; box-shadow: none; border: 1px solid var(--border-color);">
+                    <table id="languages-table-profile">
+                        <thead>
+                            <tr>
+                                <th>Language Pair</th>
+                                <th>Specialized Types</th>
+                                <th>Years Exp</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="languages-table-body">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Qualifications & Compliance -->
+            <div class="card" style="text-align: left; margin-top: 20px;">
+                <h4>Qualifications & Compliance</h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 15px;">
+                    <div class="form-group">
+                        <label>Degree</label>
+                        <input type="text" id="profile-degree" value="-">
+                    </div>
+                    <div class="form-group">
+                        <label>Current HIPAA Training</label>
+                        <select id="profile-hipaa" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--bg-color); color: var(--text-main);"><option selected>Yes</option><option>No</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label>NAATI Accreditation</label>
+                        <select id="profile-naati" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--bg-color); color: var(--text-main);"><option>Yes</option><option selected>No</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label>NZSTI Accreditation</label>
+                        <select id="profile-nzsti" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--bg-color); color: var(--text-main);"><option>Yes</option><option selected>No</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label>ASL</label>
+                        <select id="profile-asl" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--bg-color); color: var(--text-main);"><option>Yes</option><option selected>No</option></select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Certifications -->
+            <div class="card" style="text-align: left; margin-top: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h4>Documents</h4>
+                    <button class="action-btn" onclick="document.getElementById('add-cert-form').classList.toggle('hidden')"><i class="fas fa-plus"></i> Add Certification</button>
+                </div>
+                
+                <div id="add-cert-form" class="hidden" style="margin-top: 15px; padding: 15px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-color);">
+                    <div class="form-group">
+                        <label>Document Name</label>
+                        <input type="text" id="cert-name" placeholder="Certification name">
+
+<textarea id="cert-description" placeholder="Certification description" rows="3"></textarea>
+
+<input type="file" id="cert-file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                        <input type="text" id="cert-name" placeholder="e.g. CCHI Certified Healthcare Interpreter">
+                    </div>
+                    <div class="form-group">
+                        <label>Upload Document</label>
+                        <input type="file" id="cert-file" accept=".pdf,.jpg,.png,.doc,.docx">
+                    </div>
+                    <div style="text-align: right;">
+                        <button class="action-btn" style="background-color: var(--text-muted);" onclick="document.getElementById('add-cert-form').classList.add('hidden')">Cancel</button>
+                        <button class="action-btn" onclick="addCertification()">Save</button>
+                    </div>
+                </div>
+
+                <div class="resource-list" id="cert-list" style="margin-top: 15px;">
+                    <div class="resource-item">
+                        <div class="res-icon"><i class="fas fa-certificate" style="color: var(--accent-color);"></i></div>
+                        <div class="res-info">
+                            <div class="res-title">Certified Medical Interpreter (CMI)</div>
+                            <div class="res-desc">National Board of Certification for Medical Interpreters</div>
+                        </div>
+                        <button class="action-btn" style="background-color: var(--danger-color);" onclick="deleteCertification(this.closest('.resource-item'))"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Info -->
+            <div class="card" style="text-align: left; margin-top: 20px;">
+    <h4>Additional Information</h4>
+
+    <div class="form-group" style="margin-top: 15px;">
+        <label>Associated Email (Payroll)</label>
+        <input type="email" id="profile-payroll" value="payroll@nativecall360.com">
+    </div>
+
+    <h4 style="margin-top: 20px;">Direct Deposit Information</h4>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+        <div class="form-group">
+            <label>Account Holder Name</label>
+            <input type="text" id="profile-direct-holder-name" placeholder="Full name on bank account">
+        </div>
+        <div class="form-group">
+            <label>Bank Name</label>
+            <input type="text" id="profile-direct-bank-name" placeholder="Bank name">
+        </div>
+        <div class="form-group">
+            <label>Account Number</label>
+            <input type="text" id="profile-direct-account-number" placeholder="Account number">
+        </div>
+        <div class="form-group">
+            <label>Routing Number / Sort Code</label>
+            <input type="text" id="profile-direct-routing-number" placeholder="Routing number or sort code">
+        </div>
+        <div class="form-group">
+            <label>Account Type</label>
+            <select id="profile-direct-account-type" style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--bg-color); color: var(--text-main);">
+                <option value="">Select account type</option>
+                <option value="checking">Checking</option>
+                <option value="savings">Savings</option>
+                <option value="current">Current</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Bank Address</label>
+            <input type="text" id="profile-direct-bank-address" placeholder="Bank address">
+        </div>
+    </div>
+
+    <h4 style="margin-top: 20px;">Wire Transfer Information</h4>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+        <div class="form-group">
+            <label>Beneficiary Name</label>
+            <input type="text" id="profile-wire-beneficiary-name" placeholder="Beneficiary full name">
+        </div>
+        <div class="form-group">
+            <label>Beneficiary Address</label>
+            <input type="text" id="profile-wire-beneficiary-address" placeholder="Beneficiary address">
+        </div>
+        <div class="form-group">
+            <label>Bank Name</label>
+            <input type="text" id="profile-wire-bank-name" placeholder="Bank name">
+        </div>
+        <div class="form-group">
+            <label>Bank Address</label>
+            <input type="text" id="profile-wire-bank-address" placeholder="Bank address">
+        </div>
+        <div class="form-group">
+            <label>Account Number / IBAN</label>
+            <input type="text" id="profile-wire-account-number" placeholder="Account number or IBAN">
+        </div>
+        <div class="form-group">
+            <label>SWIFT / BIC Code</label>
+            <input type="text" id="profile-wire-swift" placeholder="SWIFT or BIC">
+        </div>
+        <div class="form-group">
+            <label>Routing Number / Sort Code</label>
+            <input type="text" id="profile-wire-routing-number" placeholder="Routing number or sort code">
+        </div>
+        <div class="form-group">
+            <label>Intermediary Bank (Optional)</label>
+            <input type="text" id="profile-wire-intermediary-bank" placeholder="Intermediary / correspondent bank">
+        </div>
+    </div>
+
+    <div class="form-group" style="margin-top: 20px;">
+        <label>Overview</label>
+        <textarea id="profile-overview" class="note-pad" style="height: 100px;">I am a professional interpreter facilitates accurate and culturally sensitive communication between parties who speak different languages, ensuring clarity and understanding in diverse settings. Interpreter for 3 years as Swahili to English language in order to facilitate their work.</textarea>
+    </div>
+
+<div class="form-group" style="margin-top: 20px;">
+    <label>Notes</label>
+    <textarea
+        id="profile-notes"
+        class="note-pad"
+        style="height: 130px;"
+        maxlength="4000"
+        placeholder="Add notes here (max 500 words)..."></textarea>
+    <small style="color: var(--text-muted);">Maximum 500 words.</small>
+</div>
+
+
+</div>
+
+            <!-- Permissions -->
+            <div class="card" style="text-align: left; margin-top: 20px;">
+                <h4>Permissions</h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 15px;">
+                    <div>
+                        <h5 style="margin-bottom: 10px; color: var(--accent-color);">OPI</h5>
+                        <label style="display: block; margin-bottom: 5px;"><input type="checkbox" checked disabled> Scheduled Telephonic</label>
+                        <label style="display: block; margin-bottom: 5px;"><input type="checkbox" checked disabled> On-Demand Telephonic</label>
+                    </div>
+                    <div>
+                        <h5 style="margin-bottom: 10px; color: var(--accent-color);">VRI</h5>
+                        <label style="display: block; margin-bottom: 5px;"><input type="checkbox" checked disabled> Scheduled Video</label>
+                        <label style="display: block; margin-bottom: 5px;"><input type="checkbox" checked disabled> On-Demand Video</label>
+                    </div>
+                    <div>
+                        <h5 style="margin-bottom: 10px; color: var(--accent-color);">OSI</h5>
+                        <label style="display: block; margin-bottom: 5px;"><input type="checkbox" checked disabled> Onsite Consecutive</label>
+                        <label style="display: block; margin-bottom: 5px;"><input type="checkbox" checked disabled> Onsite Simultaneous</label>
+                        <label style="display: block; margin-bottom: 5px;"><input type="checkbox" checked disabled> Onsite Whisper</label>
+                        <label style="display: block; margin-bottom: 5px;"><input type="checkbox" checked disabled> Onsite</label>
+                    </div>
+                    <div>
+                        <h5 style="margin-bottom: 10px; color: var(--accent-color);">Other</h5>
+                        <label style="display: block; margin-bottom: 5px;"><input type="checkbox" checked disabled> Third Party Platform</label>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 20px; text-align: right;">
+                <button class="action-btn" style="padding: 12px 24px; font-size: 1rem;" onclick="saveProfile()">Save All Changes</button>
+            </div>
+        </div>
+
+        <!-- Chat View -->
+        <div id="chat" class="view-container hidden">
+            <h2>Messages</h2>
+            <div class="chat-interface">
+                <div class="chat-list">
+                    <div class="chat-contact active" onclick="switchChat('support', this)">
+                        <div class="avatar-sm" style="background: #3498db;">S</div>
+                        <div>
+                            <div style="font-weight: bold;">Support Team</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">How can we help?</div>
+                        </div>
+                    </div>
+                    <div class="chat-contact" onclick="switchChat('group', this)">
+                        <div class="avatar-sm" style="background: #9b59b6;">I</div>
+                        <div>
+                            <div style="font-weight: bold;">Interpreter Grp</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">Anyone available for...</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-window">
+    <div class="chat-header">
+        <div class="avatar-sm" style="background: #3498db;">S</div>
+        <div class="chat-header-info">
+            <div class="chat-header-title">Support Team</div>
+            <div class="chat-header-subtitle" id="chat-header-subtitle">Checking status...</div>
+        </div>
+    </div>
+
+    <div class="chat-messages" id="chat-messages">
+
+                        <div class="message received">
+                            <p>Hello John, do you have a moment to discuss the last call?</p>
+                            <span class="msg-time">10:30 AM</span>
+                        </div>
+                        <div class="message sent">
+                            <p>Hi! Yes, I am free now.</p>
+                            <span class="msg-time">10:32 AM</span>
+                        </div>
+                    </div>
+                    <div class="chat-input-area">
+                        <input type="text" id="chat-input" placeholder="Type your message..." onkeypress="handleChatKey(event)">
+                        <button class="action-btn" onclick="sendChatMessage()"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resources View -->
+        <div id="resources" class="view-container hidden">
+            <h2>Resources</h2>
+            <div class="card" style="text-align: left; margin-top: 20px;">
+                <div class="resource-list" id="interpreter-resource-list">
+                    <!-- Populated by JS -->
+                    <p style="text-align:center; color:var(--text-muted);">Loading resources...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Video Test View -->
+        <div id="video-test" class="view-container hidden">
+            <h2>Video & Audio Test</h2>
+            <div class="card" style="margin-top: 20px; max-width: 800px; margin-left: auto; margin-right: auto;">
+                <div class="video-preview-container">
+                    <video id="video-preview" autoplay playsinline muted></video>
+                    <div id="camera-placeholder" class="camera-placeholder" style="position: absolute;">
+                        <i class="fas fa-video-slash" style="font-size: 3rem; margin-bottom: 10px;"></i>
+                        <span>Camera is off</span>
+                    </div>
+                </div>
+                <div style="margin-top: 15px; display: flex; align-items: center; gap: 10px; padding: 0 20px;">
+                    <i class="fas fa-microphone" style="color: var(--text-muted);"></i>
+                    <div style="flex: 1; height: 8px; background: #eee; border-radius: 4px; overflow: hidden;">
+                        <div id="mic-level-bar" style="width: 0%; height: 100%; background: var(--success-color); transition: width 0.1s;"></div>
+                    </div>
+                </div>
+                <div class="controls" style="margin-top: 20px; display: flex; gap: 10px; justify-content: center;">
+                    <button class="action-btn" onclick="startCamera()">Start Camera</button>
+                    <button class="action-btn" style="background-color: var(--danger-color);" onclick="stopCamera()">Stop Camera</button>
+                    <button class="action-btn" style="background-color: #f39c12;" onclick="runSpeedTest()">Test Network</button>
+                </div>
+                <p id="camera-status" style="margin-top: 15px; color: var(--text-muted);">Click 'Start Camera' to check your video feed and permissions.</p>
+                <div id="network-results" style="margin-top: 15px; font-weight: bold; min-height: 20px;"></div>
+            </div>
+        </div>
+
+
+
+        <!--setings-->
+        <div id="settings" class="view-container hidden">
+            <h2>Settings</h2>
+            <div class="card" style="text-align: left; margin-top: 20px; max-width: 600px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border-color);">
+                    <div>
+                        <h4>Dark Mode</h4>
+                        <p style="margin-top: 5px;">Switch between light and dark themes.</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="theme-toggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border-color);">
+                    <div>
+                        <h4>Sound Notifications</h4>
+                        <p style="margin-top: 5px;">Play a chime for incoming calls.</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="sound-toggle" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div style="margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border-color);">
+                    <h4>Accent Color</h4>
+                    <p style="margin-top: 5px; margin-bottom: 10px;">Choose a primary color for buttons and highlights.</p>
+                    <div style="display: flex; gap: 10px;">
+                        <button style="background-color: #460683; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border-color); cursor: pointer;" onclick="setAccentColor('#3498db')"></button>
+                        <button style="background-color: #7a0fdf; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border-color); cursor: pointer;" onclick="setAccentColor('#1abc9c')"></button>
+                    </div>
+                </div>
+
+                
+            </div>
+        </div>
+    </div>
+
+    <!-- Incoming Call Modal -->
+<div class="modal-overlay" id="call-modal">
+    <div class="call-card professional-incoming-call">
+        <div class="incoming-call-center">
+            <div class="incoming-avatar-wrap">
+                <img id="incoming-caller-photo" src="" alt="Client Photo">
+                <div id="incoming-caller-icon" class="incoming-avatar-fallback">
+                    <i class="fas fa-user-md"></i>
+                </div>
+            </div>
+
+            <div class="incoming-call-text">
+                <h2>Incoming Call</h2>
+                <h3 id="incoming-caller-name">Incoming Client</h3>
+                <p id="incoming-call-language">Manager Test Call • Amharic</p>
+            </div>
+        </div>
+
+        <div class="incoming-call-actions">
+            <button class="incoming-call-btn reject-btn" onclick="handleCall('reject')" title="Reject Call">
+                <i class="fas fa-phone-slash"></i>
+                <span>Reject</span>
+            </button>
+
+            <button class="incoming-call-btn accept-btn" onclick="handleCall('accept')" title="Answer Call">
+                <i class="fas fa-phone"></i>
+                <span>Answer</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+    <div class="modal-overlay" id="script-modal" aria-hidden="true">
+    <div class="interpreter-call-shell">
+        <div class="interpreter-call-window">
+            <div class="interpreter-call-content">
+                <video id="active-call-remote-video" class="interpreter-remote-video" autoplay playsinline></video>
+                <video id="active-call-video" class="interpreter-local-video" autoplay playsinline muted></video>
+
+                <div class="interpreter-call-topbar">
+                    <div class="interpreter-call-badge">
+                        <i class="fas fa-circle" style="color:#22c55e;"></i>
+                        <span>Live Connection</span>
+                    </div>
+
+                    <div class="interpreter-top-actions">
+                        <div id="network-indicator" class="interpreter-network-indicator" style="display:none;">
+                            <i class="fas fa-signal"></i>
+                            <span id="network-text">Good</span>
+                        </div>
+
+                        <button type="button" onclick="togglePiP()" class="interpreter-top-btn" title="Picture-in-Picture">
+                            <i class="fas fa-external-link-alt"></i>
+                        </button>
+
+                        <button type="button" onclick="toggleScriptPanel()" class="interpreter-top-btn" title="Hide Script">
+                            <i class="fas fa-file-alt"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="interpreter-call-controls">
+                    <button type="button" onclick="toggleAudio()" id="btn-mute-audio" class="interpreter-circle-btn" title="Mute Microphone">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+
+                    <button type="button" onclick="toggleVideo()" id="btn-mute-video" class="interpreter-circle-btn" title="Stop Camera">
+                        <i class="fas fa-video"></i>
+                    </button>
+
+                    <button type="button" onclick="endCall()" class="interpreter-circle-btn danger" title="End Call">
+                        <i class="fas fa-phone-slash"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <aside id="interpreter-script-panel" class="interpreter-script-panel">
+            <div class="script-panel-header">
+                <div class="script-panel-title">
+                    <i class="fas fa-file-alt"></i> Call Assistant
+                </div>
+
+                <div class="script-panel-actions">
+                    <button type="button" class="script-toggle-btn" onclick="toggleScriptPanel()" title="Hide Script">
+                        <i class="fas fa-eye-slash"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="script-panel-body">
+                <div class="modal-tabs">
+                    <button class="tab-btn active" onclick="switchModalTab('script', this)">
+                        <i class="fas fa-file-alt"></i> Script
+                    </button>
+                    <button class="tab-btn" onclick="switchModalTab('dialout', this)">
+                        <i class="fas fa-phone-plus"></i> Dial Out
+                    </button>
+                    <button class="tab-btn" onclick="switchModalTab('transfer', this)">
+                        <i class="fas fa-exchange-alt"></i> Transfer
+                    </button>
+                    <button class="tab-btn" id="consultation-tab-btn" style="display:none;" onclick="switchModalTab('consultation', this)">
+                        <i class="fas fa-user-friends"></i> Consultation
+                    </button>
+                </div>
+
+                <div id="tab-script" class="tab-content">
+                    <div style="margin-bottom:20px;">
+                        <h4 style="color:var(--accent-color); margin-bottom:10px;">OPENING SCRIPT:</h4>
+                        <div style="background:#f8fafc; color:#1f2937; padding:16px; border-radius:12px; border-left:4px solid var(--accent-color); line-height:1.65; box-shadow:0 4px 14px rgba(0,0,0,0.04);">
+                            Hello, thank you for calling.<br>
+                            My name is <strong>[First Name]</strong>, and my ID is <strong>[ID Number]</strong>.<br>
+                            I will be your <strong>[Language]</strong> interpreter today.<br>
+                            Everything said will be interpreted accurately and confidentially.<br>
+                            Please speak in short sentences and pause for interpretation.<br>
+                            You may begin.
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom:8px;">
+                        <h4 style="color:var(--danger-color); margin-bottom:10px;">CLOSING SCRIPT:</h4>
+                        <div style="background:#f8fafc; color:#1f2937; padding:16px; border-radius:12px; border-left:4px solid var(--danger-color); line-height:1.65; box-shadow:0 4px 14px rgba(0,0,0,0.04);">
+                            The interpreter has no further questions.<br>
+                            Is there anything else you would like interpreted today?<br><br>
+                            <em>(If no:)</em><br>
+                            Thank you for calling.<br>
+                            The interpreter is now disconnecting.<br>
+                            Have a nice day.
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-dialout" class="tab-content" style="display:none;">
+                    <div class="dial-pad-container">
+                        <div style="display:flex; gap:10px; margin-bottom:15px;">
+                            <select id="country-code-select" style="width:100px; padding:10px; border:1px solid var(--border-color); border-radius:8px; background:var(--bg-color); color:var(--text-main); font-size:1rem;"></select>
+                            <input type="text" id="dial-input" placeholder="Number..." readonly style="flex:1; padding:15px; font-size:1.5rem; text-align:center; border:1px solid var(--border-color); border-radius:8px; background:var(--bg-color); color:var(--text-main);">
+                        </div>
+
+                        <div class="dial-grid">
+                            <button onclick="dialDigit('1')">1</button>
+                            <button onclick="dialDigit('2')">2</button>
+                            <button onclick="dialDigit('3')">3</button>
+                            <button onclick="dialDigit('4')">4</button>
+                            <button onclick="dialDigit('5')">5</button>
+                            <button onclick="dialDigit('6')">6</button>
+                            <button onclick="dialDigit('7')">7</button>
+                            <button onclick="dialDigit('8')">8</button>
+                            <button onclick="dialDigit('9')">9</button>
+                            <button onclick="dialDigit('*')">*</button>
+                            <button onclick="dialDigit('0')">0</button>
+                            <button onclick="dialDigit('#')">#</button>
+                        </div>
+
+                        <div style="display:flex; gap:10px; justify-content:center;">
+                            <button class="action-btn" style="background-color:#95a5a6; padding:10px 20px;" onclick="clearDial()">Clear</button>
+                            <button class="action-btn" style="background-color:var(--success-color); padding:10px 20px;" onclick="initiateDialOut()">
+                                <i class="fas fa-phone"></i> Call
+                            </button>
+                        </div>
+
+                        <div id="dial-status" style="margin-top:15px; text-align:center; color:var(--text-muted); min-height:20px; font-weight:bold;"></div>
+                    </div>
+                </div>
+
+                <div id="tab-consultation" class="tab-content" style="display:none;">
+                    <h4 style="color:var(--accent-color); margin-bottom:10px;">Private Chat with Transferring Interpreter</h4>
+                    <div class="consultation-chat-window">
+                        <div class="consultation-chat-messages" id="consultation-chat-messages"></div>
+                        <div class="chat-input-area" style="border-top:1px solid var(--border-color);">
+                            <input type="text" id="consultation-chat-input" placeholder="Type private message..." onkeypress="if(event.key === 'Enter') sendConsultationMessage()">
+                            <button class="action-btn" onclick="sendConsultationMessage()"><i class="fas fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+
+                    <button class="action-btn" style="width:100%; padding:12px; background-color:var(--success-color);" onclick="mergeCall()">
+                        <i class="fas fa-users"></i> Merge Call & Take Over
+                    </button>
+                </div>
+
+                <div id="tab-transfer" class="tab-content" style="display:none;">
+                    <div class="form-group">
+                        <input type="text" id="transfer-search" placeholder="Search by language (e.g., Spanish)..." style="width:100%; padding:12px; border:1px solid var(--border-color); border-radius:8px;" onkeyup="searchInterpreters(this.value)">
+                    </div>
+                    <div id="transfer-results" class="transfer-list">
+                        <p style="text-align:center; color:var(--text-muted); margin-top:20px;">Enter a name to search for available interpreters.</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <button id="script-show-fab" class="script-show-fab" type="button" onclick="toggleScriptPanel()">
+            <i class="fas fa-file-alt"></i>
+            <span>Show Script</span>
+        </button>
+    </div>
+</div>
+
+
+    <!-- Appointment Details Modal -->
+    <div class="modal-overlay" id="details-modal">
+        <div class="call-card" style="width: 500px; text-align: left; animation: none; position: relative;">
+            <span class="close-modal" onclick="closeDetails()">&times;</span>
+            <h3 style="margin-bottom: 20px; color: var(--primary-color); border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                Appointment Details
+            </h3>
+            <div style="margin-bottom: 10px;">
+                <strong>Interpreter:</strong> <span id="det-interpreter"></span>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <strong>Language:</strong> <span id="det-lang"></span>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <strong>Date:</strong> <span id="det-date"></span>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <strong>Time:</strong> <span id="det-time"></span>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <strong>Duration:</strong> <span id="det-duration"></span>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <strong>Service Type:</strong> <span id="det-service"></span>
+            </div>
+            <div style="margin-bottom: 20px;">
+                <strong>Client:</strong> <span id="det-client"></span>
+            </div>
+            <div style="text-align: right;">
+                <button class="action-btn" style="background-color: #95a5a6;" onclick="closeDetails()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rating Modal (Added for Real Call Flow) -->
+    <div class="modal-overlay" id="rating-modal">
+        <div class="call-card" style="width: 450px; animation: none; text-align: left;">
+            <h3 style="margin-bottom: 20px; color: var(--primary-color);">Call Summary & Rating</h3>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: bold;">Connection Quality</label>
+                <div class="star-rating" id="rating-connection" data-rating="0">
+                    <i class="far fa-star" data-value="1"></i><i class="far fa-star" data-value="2"></i><i class="far fa-star" data-value="3"></i><i class="far fa-star" data-value="4"></i><i class="far fa-star" data-value="5"></i>
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: bold;">Client Cooperation</label>
+                <div class="star-rating" id="rating-client" data-rating="0">
+                    <i class="far fa-star" data-value="1"></i><i class="far fa-star" data-value="2"></i><i class="far fa-star" data-value="3"></i><i class="far fa-star" data-value="4"></i><i class="far fa-star" data-value="5"></i>
+                </div>
+            </div>
+
+            <textarea id="rating-comments" class="note-pad" style="height: 80px; margin-bottom: 20px;" placeholder="Optional comments..."></textarea>
+            
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button class="action-btn" style="background-color: #95a5a6;" onclick="skipRating()">Skip</button>
+                <button class="action-btn" onclick="submitRating()">Submit Log</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Consultation Request Modal (Warm Transfer Receiver) -->
+    <div class="modal-overlay" id="consultation-modal">
+        <div class="call-card">
+            <div class="caller-avatar" style="background-color: #9b59b6; color: white;">
+                <i class="fas fa-user-tie"></i>
+            </div>
+            <h2>Consultation Request</h2>
+            <p style="color: #7f8c8d; margin-top: 5px;">Warm Transfer Request</p>
+            <p style="font-weight: bold; margin-top: 10px;" id="consultation-requestor">Unknown Interpreter</p>
+            
+            <div class="call-actions">
+                <button class="btn-call btn-decline" onclick="handleConsultation('decline')">
+                    <i class="fas fa-times"></i>
+                </button>
+                <button class="btn-call btn-accept" onclick="handleConsultation('accept')">
+                    <i class="fas fa-check"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Talk Time Stats Modal -->
+    <div class="modal-overlay" id="talktime-modal">
+        <div class="call-card" style="width: 600px; text-align: left; animation: none;">
+            <span class="close-modal" onclick="closeTalkTimeModal()">&times;</span>
+            <h3 style="margin-bottom: 20px; color: var(--primary-color); border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                <i class="fas fa-stopwatch"></i> Talk Time Analytics
+            </h3>
+            
+            <div style="margin-bottom: 20px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: var(--bg-color); padding: 10px; border-radius: 6px;">
+                <label style="font-weight: 600;">Custom Range:</label>
+                <input type="date" id="tt-start-date" style="padding: 5px; border: 1px solid var(--border-color); border-radius: 4px;">
+                <span>to</span>
+                <input type="date" id="tt-end-date" style="padding: 5px; border: 1px solid var(--border-color); border-radius: 4px;">
+                <button class="action-btn" style="padding: 6px 12px;" onclick="calculateCustomTalkTime()">Apply</button>
+                <button class="action-btn" style="padding: 6px 12px; background-color: var(--success-color);" onclick="exportTalkTimeCSV()"><i class="fas fa-file-csv"></i> Export CSV</button>
+                <span id="tt-custom-result" style="margin-left: auto; font-weight: bold; color: var(--accent-color);"></span>
+            </div>
+
+            <div class="stats-grid" style="grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div class="card" style="padding: 15px;">
+                    <h4 style="color: var(--accent-color); font-size: 1.5rem;" id="tt-current-week">0h 0m</h4>
+                    <p>Current Week</p>
+                </div>
+                <div class="card" style="padding: 15px;">
+                    <h4 style="color: var(--text-muted); font-size: 1.5rem;" id="tt-last-week">0h 0m</h4>
+                    <p>Last Week</p>
+                </div>
+                <div class="card" style="padding: 15px;">
+                    <h4 style="color: var(--success-color); font-size: 1.5rem;" id="tt-current-month">0h 0m</h4>
+                    <p>Current Month</p>
+                </div>
+                <div class="card" style="padding: 15px;">
+                    <h4 style="color: var(--text-muted); font-size: 1.5rem;" id="tt-last-month">0h 0m</h4>
+                    <p>Last Month</p>
+                </div>
+            </div>
+
+            <div style="margin-top: 20px;">
+                <canvas id="talkTimeChart"></canvas>
+            </div>
+
+            <div style="text-align: right; margin-top: 20px;">
+                <button class="action-btn" style="background-color: #95a5a6;" onclick="closeTalkTimeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="talktime-modal" class="modal-overlay" style="display:none;">
+    <div class="modal-content" style="width:min(900px,95vw); max-height:90vh; overflow-y:auto; padding:24px; border-radius:14px; background:var(--card-bg); position:relative;">
+        <span class="close-modal" onclick="closeTalkTimeModal()">&times;</span>
+
+        <h2 style="margin-bottom:20px;">Talk Time Analytics</h2>
+
+        <div class="stats-grid" style="margin-bottom:20px;">
+            <div class="card">
+                <h3 id="tt-current-week">0h 0m</h3>
+                <p>Current Week</p>
+            </div>
+            <div class="card">
+                <h3 id="tt-last-week">0h 0m</h3>
+                <p>Last Week</p>
+            </div>
+            <div class="card">
+                <h3 id="tt-current-month">0h 0m</h3>
+                <p>Current Month</p>
+            </div>
+            <div class="card">
+                <h3 id="tt-last-month">0h 0m</h3>
+                <p>Last Month</p>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px;">
+            <h3 style="margin-bottom:15px; font-size:1.1rem;">Custom Range</h3>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr auto auto; gap:10px; align-items:end;">
+                <div class="form-group" style="margin-bottom:0;">
+                    <label for="tt-start-date">Start Date</label>
+                    <input type="date" id="tt-start-date">
+                </div>
+
+                <div class="form-group" style="margin-bottom:0;">
+                    <label for="tt-end-date">End Date</label>
+                    <input type="date" id="tt-end-date">
+                </div>
+
+                <button class="action-btn" onclick="calculateCustomTalkTime()">Calculate</button>
+                <button class="action-btn" onclick="exportTalkTimeCSV()">Export CSV</button>
+            </div>
+
+            <div id="tt-custom-result" style="margin-top:15px; font-weight:600; color:var(--accent-color);"></div>
+        </div>
+
+        <div class="card">
+            <canvas id="talkTimeChart" height="120"></canvas>
+        </div>
+    </div>
+</div>
+
+
+<script src="//sdk.twilio.com/js/video/releases/2.15.3/twilio-video.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="app.config.js"></script>
+<script src="fetch-interceptor.js"></script>
+
+<script src="/client-interpreter-call.js"></script>
+<script src="/shared-data.js"></script>
+
+</body>
+</html>
